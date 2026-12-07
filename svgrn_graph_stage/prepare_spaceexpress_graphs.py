@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from spaceexpress_alignment.graph import make_graph, write_shortest_pickle, sha256
+from spaceexpress_alignment.graph import make_graph, write_shortest_pickle, sha256, connect_two_components
 
 
 def metadata(parent, section, reference):
@@ -48,7 +48,7 @@ def metadata(parent, section, reference):
     return xy,pd.DataFrame(mapping),labels
 
 
-def prepare(parent, output, reference='02', k=None, chunk=32, graphs_only=False):
+def prepare(parent, output, reference='02', k=None, chunk=32, graphs_only=False, connect_components=False):
     parent,output=Path(parent).resolve(),Path(output).resolve()
     output.mkdir(parents=True,exist_ok=True)
     reports={}
@@ -63,13 +63,30 @@ def prepare(parent, output, reference='02', k=None, chunk=32, graphs_only=False)
         if old and old.get('signature')!=signature:
             raise ValueError(f'Existing graph inputs differ in {folder}; use a new output directory')
         graph,info=make_graph(xy,k)
+        if old.get('bridge_edges') and not connect_components:
+            raise ValueError('This graph has an explicit bridge; repeat --connect-components to preserve it')
+        original_labels=info['component_labels'].copy()
+        before=info['components']
+        bridges=[]
+        if connect_components and before!=1:
+            if not (folder/'knn_graph_before_bridge.npz').exists():
+                sparse.save_npz(folder/'knn_graph_before_bridge.npz',graph)
+                (folder/'graph_status_before_bridge.json').write_text(json.dumps(old,indent=2))
+            graph,bridges=connect_two_components(graph,xy)
+            info['components']=1
+            info['edges']=int(graph.nnz//2)
+            print(f'{section}: added explicit nearest-pair bridge: {bridges}',flush=True)
+        if (folder/'shortest_paths.pkl').exists() and old.get('bridge_edges',[])!=bridges:
+            raise ValueError('Existing shortest paths use a different bridge policy; preserved without overwrite')
+        if bridges:
+            pd.DataFrame(bridges).to_csv(folder/'bridge_edges.csv',index=False)
         nodes=pd.DataFrame(dict(node_id=np.arange(len(xy)),x=xy[:,0],y=xy[:,1]))
         nodes.to_csv(folder/'nodes.csv',index=False)
         mapping.to_csv(folder/'cell_mapping.csv',index=False)
         sparse.save_npz(folder/'knn_graph.npz',graph)
         nodes.assign(component=info.pop('component_labels')).to_csv(folder/'graph_components.csv',index=False)
         report=dict(section=section,reference_source_d=reference,source_d_groups=labels,signature=signature,
-            **info,dense_float64_distances_GiB=len(xy)**2*8/2**30,
+            **info,components_before_bridge=before,bridge_edges=bridges,dense_float64_distances_GiB=len(xy)**2*8/2**30,
             chunk_distance_memory_MiB=min(chunk,len(xy))*len(xy)*8/2**20,
             stage='graph_only',shared_coordinates_ready=False)
         path=folder/'shortest_paths.pkl'
@@ -100,7 +117,8 @@ if __name__=='__main__':
     parser.add_argument('--k',type=int)
     parser.add_argument('--chunk',type=int,default=32)
     parser.add_argument('--graphs-only',action='store_true')
+    parser.add_argument('--connect-components',action='store_true',help='Explicitly connect two components at their closest pair; retain all cells')
     args=parser.parse_args()
     if args.chunk<1:
         parser.error('chunk must be positive')
-    prepare(args.run_parent,args.output_dir,args.reference_source_d,args.k,args.chunk,args.graphs_only)
+    prepare(args.run_parent,args.output_dir,args.reference_source_d,args.k,args.chunk,args.graphs_only,args.connect_components)

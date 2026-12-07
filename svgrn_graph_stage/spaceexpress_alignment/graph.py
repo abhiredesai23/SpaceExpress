@@ -2,7 +2,7 @@
 
 Upstream: YeojinKim220/SpaceExpress, utils.shortest_path, MIT license.
 Pinned reference: 2d1100e373384dd8236233983edbce166a70139b.
-No artificial edges are inserted between disconnected tissue components.
+Disconnected components are preserved unless explicitly connected by the caller.
 """
 import hashlib
 import pickle
@@ -72,3 +72,25 @@ def write_shortest_pickle(graph, destination, chunk=32):
     finally:
         temporary.unlink(missing_ok=True)
     return sha256(destination)
+
+
+def connect_two_components(graph, xy):
+    """Explicit nearest-pair fallback, equivalent to upstream for two components.
+
+    The added edge counts as one hop, not its geometric distance.
+    """
+    from scipy.spatial import cKDTree
+    count, labels=connected_components(graph,directed=False)
+    if count==1:
+        return graph, []
+    if count!=2:
+        raise ValueError('Explicit bridge supports exactly two components; review this graph')
+    a,b=(np.flatnonzero(labels==i) for i in range(2))
+    distances, nearest=cKDTree(np.asarray(xy)[a]).query(np.asarray(xy)[b])
+    j=int(np.argmin(distances))
+    u,v=int(a[nearest[j]]),int(b[j])
+    result=graph.tolil(copy=True)
+    result[u,v]=result[v,u]=1
+    edge=dict(node_a=u,node_b=v,gap=float(distances[j]),
+              component_a_size=len(a),component_b_size=len(b),graph_hops=1)
+    return result.tocsr(),[edge]

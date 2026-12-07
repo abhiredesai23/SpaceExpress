@@ -51,3 +51,14 @@ Completed PKLs are checksum-verified on rerun. Changing input coordinates, cell 
 5. Transfer each source_d's existing TF-TG weights through the same coordinate mapping and calculate soldier minus forager. Keep the four paired source_d comparisons separate; these are not four independent biological replicates.
 
 No soldier-minus-forager map is produced by this first graph stage: `shared_coordinates_ready` remains false until a validated common coordinate mapping exists. Raw weight offsets across separately trained section models also require checking before biological interpretation of their difference. The initial edge for an end-to-end check is LOC410326 to LOC100577138.
+
+Explicit two-component fallback (after reviewing the diagnostic plot):
+
+    python prepare_spaceexpress_graphs.py --connect-components
+
+This retains every location and connects the nearest pair between two components,
+matching the upstream fallback for this case. The edge is one unweighted hop;
+its physical gap is recorded in `bridge_edges.csv` and `graph_status.json`.
+The original graph is retained as `knn_graph_before_bridge.npz`. This is a
+modeling assumption, not evidence of anatomical continuity. Connected sections
+reuse their verified shortest-path PKL. Repeat the flag on subsequent resumes.
