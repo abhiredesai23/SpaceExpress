@@ -5,7 +5,11 @@
   "license": "MIT",
   "source_functions": [
     "src/SpaceExpress/utils.py:shortest_path",
-    "src/SpaceExpress/spaceexpress.py:loaded_paths"
+    "src/SpaceExpress/spaceexpress.py:loaded_paths",
+    "src/SpaceExpress/spaceexpress.py:train_SpaceExpress_multi",
+    "src/SpaceExpress/spaceexpress.py:SpaceExpress",
+    "src/SpaceExpress/spaceexpress.py:KKLoss",
+    "src/SpaceExpress/preprocessing.py:preprocessing"
   ],
   "changes": [
     "Sparse graph representation",
@@ -13,5 +17,22 @@
     "No automatic bridges across disconnected tissue",
     "Stable mapping from all source_d cell identities",
     "No DSE/R imports"
-  ]
+  ],
+  "shared_embedding_adapter": {
+    "scripts": [
+      "run_spaceexpress_alignment.py",
+      "compare_aligned_edge_weights.py"
+    ],
+    "encoder": "Shared genes -> Linear 32 / BatchNorm / ReLU -> Linear 4",
+    "loss": "L1 KK pair terms; unique uniform sampled unordered pairs; mean normalized",
+    "changes": [
+      "Disk-backed uint16 graph distances",
+      "Blockwise expression/HVG moment preparation",
+      "Checkpointed optimizer and RNG states",
+      "Fixed diagnostic pairs for early stopping",
+      "Local support and optional same-region neighbor restrictions",
+      "Explicit anatomical review before exploratory raw weight subtraction"
+    ],
+    "not_claimed": "Equivalent fitted model, anatomically validated registration, independent biological replicates, or significance"
+  }
 }

@@ -10,7 +10,7 @@ Pinned commit: `2d1100e373384dd8236233983edbce166a70139b` (MIT license, included
 
 `src/SpaceExpress/utils.py:shortest_path` constructs an undirected, unweighted spatial k-nearest-neighbor graph, then saves a stream of pickle records shaped `{node_index: [[distances_to_all_nodes]]}`. These PKL files are generated from coordinates. They are not anatomical labels, shared coordinates, pretrained models, or gene/TF weights.
 
-`src/SpaceExpress/spaceexpress.py:train_SpaceExpress_multi` learns a shared expression-to-intrinsic-coordinate encoder from the two sections and their shortest paths. That embedding step is still required for the SpaceExpress route. The downstream `spaceexpress_dse.py` statistical tests are separate and can be omitted. Independent embeddings or min-max scaling of x/y do not establish anatomical correspondence.
+`src/SpaceExpress/spaceexpress.py:train_SpaceExpress_multi` learns a shared expression-to-intrinsic-coordinate encoder from the two sections and their shortest paths. The shared embedding adapter is now available in `run_spaceexpress_alignment.py`; see `RUN_SHARED_ALIGNMENT.md` for the Windows launcher, checkpoints, review, and weight-comparison commands. The downstream `spaceexpress_dse.py` statistical tests are separate and can be omitted. Independent embeddings or min-max scaling of x/y do not establish anatomical correspondence.
 
 ## First executable milestone
 
@@ -42,10 +42,10 @@ Default k selection tests 4 through 20 (bounded for tiny examples), taking the f
 
 Completed PKLs are checksum-verified on rerun. Changing input coordinates, cell mapping, reference group or k requires a new output directory. Work goes through a partial file before publishing. Original SVGRN inputs/results are never changed.
 
-## What comes next
+## Shared-coordinate workflow
 
 1. Review the real f2/s18 graph connectivity reports.
-2. Isolate/run a joint SpaceExpress embedding, avoiding the upstream dense all-pairs tensors. Check loss/gradient equivalence on small inputs before optimizing its implementation.
+2. Run `run_alignment_windows.cmd` to fit the shared encoder using sampled graph-distance terms. Numerical tests verify its pair loss and gradients against the dense upstream formula. No SVGRN fits are repeated.
 3. Verify anatomical correspondence with the available region labels/landmarks. Shared embedding coordinates alone are not proof of correct tissue alignment.
 4. Define local support and restrict comparison to regions supported by both sections; do not extrapolate into missing tissue. Weight interpolation/matching must be explicit and saved.
 5. Transfer each source_d's existing TF-TG weights through the same coordinate mapping and calculate soldier minus forager. Keep the four paired source_d comparisons separate; these are not four independent biological replicates.

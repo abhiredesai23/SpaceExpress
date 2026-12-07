@@ -1,0 +1,18 @@
+{
+  "workflow": "sampled_SpaceExpress_shared_encoder_v1",
+  "files": {
+    "run_spaceexpress_alignment.py": "40c677228b7867e541897875c58ea2e6cb4cbcbe4508e204fd84b02279363039",
+    "compare_aligned_edge_weights.py": "cbca437c2d67677bf08d5d53803425dd3ffd3d60e8438a3e02ef7d333312375e",
+    "run_alignment_windows.cmd": "f8426fa9c37db291638225d34865c22861a5b76ddf2939a24ef70d98d2353570",
+    "requirements_alignment.txt": "39ebc0dc3ec74aafed4635f3f89343607f037b59e7b0b8f462d882d457d65f56",
+    "RUN_SHARED_ALIGNMENT.md": "cc079997444d6aa9b24375aad48d1c7460a28a34122aaeac6fe56285a7f69f16",
+    "spaceexpress_alignment/LICENSE": "559e2fa73aef307d7c28908407096035c5d0694dd62662af5dc435075af32ae4",
+    "spaceexpress_alignment/README.md": "b6987fe7a546874d62153d379b9d491816a417a5ad97fec5306807b56f14cf8a",
+    "spaceexpress_alignment/UPSTREAM.json": "445733680af0903e2a382b460438063d2e0c05a6c743f557bf8cb0eda4cbcc0c",
+    "spaceexpress_alignment/__init__.py": "42c4b3570a0372f93494eb2df38d4cd4344da12434d0f76233284c64988e786c",
+    "spaceexpress_alignment/expression.py": "55763193aea0c994b1cda92e16119da6e0bff01ea2c9d114267d55c3af8d3cd7",
+    "spaceexpress_alignment/graph.py": "846ed3c8aba10bc6a5091837dedb0cd06699d70e9587343283fa80ba11a22a18",
+    "spaceexpress_alignment/shared.py": "ed643f79db34ab97d1c2244cea5858ae4045ab44bd41ef8149863b285c17d8b2",
+    "plot_f2_source_d.py": "20f606ce3e6762fbb631a92b503a82508513bdd22d9288cb05c8d1f4992f4d79"
+  }
+}
