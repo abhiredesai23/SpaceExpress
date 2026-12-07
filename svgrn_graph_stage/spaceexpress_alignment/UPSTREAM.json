@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/YeojinKim220/SpaceExpress",
+  "fork": "https://github.com/abhiredesai23/SpaceExpress",
+  "commit": "2d1100e373384dd8236233983edbce166a70139b",
+  "license": "MIT",
+  "source_functions": [
+    "src/SpaceExpress/utils.py:shortest_path",
+    "src/SpaceExpress/spaceexpress.py:loaded_paths"
+  ],
+  "changes": [
+    "Sparse graph representation",
+    "Chunked shortest-path computation",
+    "No automatic bridges across disconnected tissue",
+    "Stable mapping from all source_d cell identities",
+    "No DSE/R imports"
+  ]
+}
