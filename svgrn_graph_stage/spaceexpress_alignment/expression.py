@@ -52,8 +52,12 @@ def load_expression(parent, graph_root, output, num_hvg=1000, layer=None):
             if rows.node_id.tolist()!=list(range(data.n_obs)):raise ValueError('Incomplete graph node mapping')
             order=data.obs_names.get_indexer(rows.cell_id);orders.append(order)
             if (order<0).any() or len(set(order))!=len(order):raise ValueError('Graph cell IDs differ from expression')
-            nodes=pd.read_csv(Path(graph_root)/section/'nodes.csv').sort_values('node_id')
-            np.testing.assert_array_equal(data.obs.iloc[order][['x','y']].to_numpy(float),nodes[['x','y']].to_numpy(float))
+            nodes=pd.read_csv(Path(graph_root)/section/'nodes.csv',float_precision='round_trip').sort_values('node_id')
+            # CSV decimal parsing may differ by a few float64 ULPs. IDs and node order
+            # are checked above; allow roundoff only, not geometric displacement.
+            np.testing.assert_allclose(data.obs.iloc[order][['x','y']].to_numpy(float),
+                nodes[['x','y']].to_numpy(float),rtol=8*np.finfo(np.float64).eps,
+                atol=8*np.finfo(np.float64).eps,equal_nan=False)
             if not data.obs.source.astype(str).eq(section).all() or not data.obs.source_d.astype(str).eq(reference).all():
                 raise ValueError('Wrong partition labels')
         common=sorted(set(samples[0].var_names)&set(samples[1].var_names))

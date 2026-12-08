@@ -30,7 +30,7 @@ def inputs(parent, graphs):
         if status['reference_source_d']!='02': raise ValueError('This workflow uses expression reference source_d=02')
         file=parent/f'{section}_by_source_d/partitions/{section}_source_d_02.h5ad'
         stat=file.stat()
-        nodes=pd.read_csv(folder/'nodes.csv')
+        nodes=pd.read_csv(folder/'nodes.csv',float_precision='round_trip')
         if nodes.node_id.tolist()!=list(range(status['cells'])):
             raise ValueError('Invalid graph node order')
         records[section]=dict(partition=str(file),size=stat.st_size,mtime_ns=stat.st_mtime_ns,
@@ -61,7 +61,7 @@ def diagnostics(out, embeddings, graphs, k, factor):
     frames=[]
     fig,axes=plt.subplots(2,3,figsize=(14,8),layout='constrained')
     for row,(section,z,keep) in enumerate(zip(['f2','s18'],embeddings,[support['supported_f2'],support['supported']])):
-        nodes=pd.read_csv(graphs/section/'nodes.csv').sort_values('node_id')
+        nodes=pd.read_csv(graphs/section/'nodes.csv',float_precision='round_trip').sort_values('node_id')
         low=0 if row==0 else len(a);p=projection[low:low+len(z)]
         frame=nodes.copy()
         for d in range(z.shape[1]):frame[f'intrinsic_{d+1}']=z[:,d]

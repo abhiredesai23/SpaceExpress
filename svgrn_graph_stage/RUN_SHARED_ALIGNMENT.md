@@ -151,3 +151,8 @@ against Scanpy 1.11.1, unsupported-tissue exclusion, exact matches, row-permuted
 cell identities, signed subtraction, checkpoint resume, and completed-run reuse.
 The actual f2/s18 expression and Windows CUDA execution are not available to the
 Mac test runner, so this update is prepared/tested code, not a completed alignment.
+
+Coordinate CSV checks use round-trip decimal parsing and an eight-float64-epsilon
+tolerance. Cell IDs and node order must still match; real displacements and
+nonfinite coordinates are rejected. The tolerance accommodates CSV serialization,
+not anatomical movement. No graph or fitted weights are changed by this fix.

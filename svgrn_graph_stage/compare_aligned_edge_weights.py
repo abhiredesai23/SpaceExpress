@@ -49,7 +49,7 @@ def run(args):
             if sha256(graphs/section/name)!=manifest['inputs'][section][key]:raise ValueError('Graph identity changed since alignment')
     with np.load(alignment/'support.npz',allow_pickle=False) as z:
         support={k:z[k].copy() for k in z.files}
-    coords={s:pd.read_csv(alignment/f'{s}_coordinates.csv').sort_values('node_id') for s in ['f2','s18']}
+    coords={s:pd.read_csv(alignment/f'{s}_coordinates.csv',float_precision='round_trip').sort_values('node_id') for s in ['f2','s18']}
     nf,ns=len(coords['f2']),len(coords['s18'])
     weights=support['weights'];regions=np.full(ns,'',dtype=object)
     if args.regions:weights,regions=region_filter(args.regions,support,nf,ns)
@@ -99,7 +99,8 @@ def run(args):
                 mapping=mappings[section][mappings[section].source_d.eq(group)].sort_values('node_id')
                 if mapping.node_id.tolist()!=list(range(len(coords[section]))):raise ValueError('Incomplete node mapping')
                 order=mapping.cell_index.to_numpy(int)
-                if not np.array_equal(item['xy'][order],coords[section][['x','y']].to_numpy(float)):
+                if not np.allclose(item['xy'][order],coords[section][['x','y']].to_numpy(float),
+                    rtol=8*np.finfo(np.float64).eps,atol=8*np.finfo(np.float64).eps,equal_nan=False):
                     raise ValueError('Saved weight coordinates do not match embedding nodes')
                 loaded[section][group]=(item,order,columns)
                 input_signatures[f'{section}_{group}']=json.loads((cache/f'{group}.json').read_text())['signature']
