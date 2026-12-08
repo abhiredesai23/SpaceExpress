@@ -42,8 +42,11 @@ Default directory: `results\spaceexpress_f2_s18\shared_alignment`.
    independent tissues. Preserve node/cell identities even when row orders differ.
 3. Select a shared gene set and scale expression. Genes are inspected in blocks
    of 64, avoiding a dense all-gene pooled matrix. Inputs must be the existing
-   nonnegative, log-like imputed expression; no extra normalization/log transform
-   is applied. A different layer can be selected with `--layer NAME`.
+   nonnegative imputed expression. The Windows launcher uses `--hvg-input linear`: HVG
+   dispersion moments are computed directly on supplied values, without an inverse-log
+   exponential. No extra normalization/log transform is applied. For genuinely
+   log-transformed inputs, override with `--hvg-input log`. A different layer can
+   be selected with `--layer NAME`.
 4. Train a shared SpaceExpress-style expression encoder: genes → 32 hidden units
    with BatchNorm/ReLU → 4 intrinsic coordinates. All cells are encoded every
    epoch. Each section contributes up to 65,536 uniformly sampled distinct cell
@@ -156,3 +159,12 @@ Coordinate CSV checks use round-trip decimal parsing and an eight-float64-epsilo
 tolerance. Cell IDs and node order must still match; real displacements and
 nonfinite coordinates are rejected. The tolerance accommodates CSV serialization,
 not anatomical movement. No graph or fitted weights are changed by this fix.
+
+The launcher defaults to direct-value (`linear`) HVG selection for these imputed
+partitions. This is an explicit adaptation of gene selection to the supplied
+scale, not an automatic claim that the matrix contains raw counts. Both
+sections use the same choice. Actual input minima/maxima and HVG method are
+saved in expression_preparation.json. Only an unstarted run containing its
+manifest/log may update settings in place; the previous manifest is retained.
+Any run with expression arrays, distance caches, or model artifacts must use
+a new output directory when changing settings.

@@ -111,13 +111,20 @@ def run(args):
         raise RuntimeError('CUDA requested but unavailable; no silent CPU fallback')
     torch.set_num_threads(2)
     records=inputs(parent,graphs)
-    settings={key:getattr(args,key) for key in ['epochs','pairs','seed','num_hvg','hidden','dimensions','lr','patience','neighbors','support_factor','layer']}
+    settings={key:getattr(args,key) for key in ['epochs','pairs','seed','num_hvg','hidden','dimensions','lr','patience','neighbors','support_factor','layer','hvg_input']}
     versions={name:importlib.metadata.version(name) for name in ['torch','numpy','scipy','pandas','anndata','scikit-learn']}
     identity=dict(inputs=records,settings=settings,software_versions=versions,algorithm='sampled_SpaceExpress_KK_shared_encoder_v1')
     signature=hashlib.sha256(json.dumps(identity,sort_keys=True).encode()).hexdigest()
     manifest=out/'run_manifest.json'
     if manifest.exists() and json.loads(manifest.read_text())['signature']!=signature:
-        raise ValueError('Inputs/settings differ from this run; choose a new --output-dir')
+        allowed={'run_manifest.json','training.log','run_manifest.before_preprocessing_fix.json'}
+        if any(p.name not in allowed for p in out.iterdir()):
+            raise ValueError('Inputs/settings differ from this run with saved artifacts; choose a new --output-dir')
+        # Failed expression preparation produced no arrays, distances, or model.
+        # Preserve the old manifest before safely updating these unstarted runs.
+        backup=out/'run_manifest.before_preprocessing_fix.json'
+        if not backup.exists():backup.write_bytes(manifest.read_bytes())
+        print('Updating settings for an unstarted run; previous manifest preserved. No completed work is discarded.',flush=True)
     atomic_json(manifest,dict(**identity,signature=signature,device=args.device,platform=platform.platform(),
         adaptation='Exact sampled L1 KK pair terms, mean normalized; uniform unique pairs without dense pair mask; fixed diagnostic pairs for early stopping',
         upstream='YeojinKim220/SpaceExpress @ 2d1100e373384dd8236233983edbce166a70139b'))
@@ -131,7 +138,7 @@ def run(args):
             arrays=[np.load(out/f'{s}_expression.npy',allow_pickle=False) for s in ['f2','s18']]
         else:
             print('Preparing shared expression genes from all reference locations...',flush=True)
-            arrays,prep=load_expression(parent,graphs,out,args.num_hvg,args.layer)
+            arrays,prep=load_expression(parent,graphs,out,args.num_hvg,args.layer,args.hvg_input)
             for section,x in zip(['f2','s18'],arrays):
                 p=out/f'{section}_expression.partial.npy';np.save(p,x);p.replace(out/f'{section}_expression.npy')
                 prep[f'{section}_sha256']=sha256(out/f'{section}_expression.npy')
@@ -203,6 +210,7 @@ def parser():
     p.add_argument('--dimensions',type=int,default=4);p.add_argument('--lr',type=float,default=.01)
     p.add_argument('--patience',type=int,default=100);p.add_argument('--neighbors',type=int,default=8)
     p.add_argument('--support-factor',type=float,default=1.0);p.add_argument('--layer')
+    p.add_argument('--hvg-input',choices=['log','linear'],default='log',help='Use linear for supplied non-log/imputed values; no inverse-log is then applied for gene selection')
     return p
 
 if __name__=='__main__':

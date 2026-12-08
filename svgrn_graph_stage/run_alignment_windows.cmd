@@ -14,7 +14,7 @@ if not exist "%PYTHON%" (
  exit /b 1
 )
 echo Starting or resuming shared f2/s18 coordinates. Existing SVGRN results stay unchanged.
-"%PYTHON%" -u run_spaceexpress_alignment.py --device cuda:0 %*
+"%PYTHON%" -u run_spaceexpress_alignment.py --device cuda:0 --hvg-input linear %*
 if errorlevel 1 (
  echo Run stopped. Read results\spaceexpress_f2_s18\shared_alignment\training.log
  echo Repeat this command after fixing the reported issue to resume the saved checkpoint.
