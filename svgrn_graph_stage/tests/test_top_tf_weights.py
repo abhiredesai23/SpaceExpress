@@ -36,7 +36,7 @@ class PilotTest(unittest.TestCase):
                     ad.AnnData(np.ones((n,2)),obs=obs).write_h5ad(part/f'{section}_source_d_{group}.h5ad')
                     folder=sr/f'source_d_{group}/stage2/epochs_150/{section}';folder.mkdir(parents=True)
                     for i,node in enumerate(order):
-                        value=.8+.02*x[node]+(.1 if section=='s18' else 0)
+                        value=.8+.02*x[node]+(.1 if section=='s18' else 0)+['02','022','038','043'].index(group)*.002
                         np.savez(folder/f'cell_{i:06d}.npz',TF=['low','high'],TG=['Dop3'],weights=[[.1,value]],cell_id=ids[i],x=xy[node,0],y=xy[node,1],epochs=150)
                         maps.append(dict(source_d=group,cell_index=i,cell_id=ids[i],node_id=int(node)))
                 (sr/'spatial_comparison').mkdir();table.to_csv(sr/'spatial_comparison/all_edges_by_source_d.csv',index=False)
@@ -50,15 +50,19 @@ class PilotTest(unittest.TestCase):
             main(args)
             self.assertEqual(json.loads((out/'completion.json').read_text())['plotted_edges'],1)
             ranks=pd.read_csv(out/'Dop3/TF_rankings.csv');self.assertEqual(ranks.TF.iloc[0],'high')
-            self.assertAlmostEqual(ranks.mean_f2.iloc[0],.8,places=6)
-            curves=pd.read_csv(out/'Dop3/high/source_d_02/E_curve_values.csv')
+            self.assertAlmostEqual(ranks.mean_f2.iloc[0],.803,places=6)
+            curves=pd.read_csv(out/'Dop3/high/combined_source_d/E_curve_values.csv')
             for d in range(1,5):
                 v=curves[curves.dimension.eq(d)]
                 f=v[v.section.eq('f2')].fitted_weight.to_numpy();s=v[v.section.eq('s18')].fitted_weight.to_numpy()
                 np.testing.assert_allclose(s-f,.1,atol=1e-6)
                 self.assertGreater(f[-1],f[0])
-            self.assertEqual(len(list(out.rglob('D_spatial_weights.png'))),4)
-            self.assertEqual(len(list(out.rglob('E_weight_vs_coordinates.pdf'))),4)
+            self.assertEqual(len(list(out.rglob('D_spatial_weights.png'))),1)
+            self.assertEqual(len(list(out.rglob('E_weight_vs_coordinates.pdf'))),1)
+            self.assertEqual(len(list(out.rglob('Figure4_BDE_dimension_*.png'))),4)
+            combined=pd.read_csv(out/'Dop3/high/combined_source_d/combined_cell_weights.csv')
+            fv=combined.loc[combined.section.eq('f2'),'mean_source_d_weight']
+            np.testing.assert_allclose(fv,.803+.02*x,atol=1e-7)
             # Reusing caches must preserve results, and changed mappings must be rejected.
             main(args)
             with (graphs/'f2/cell_mapping.csv').open('a') as handle:handle.write('\n')

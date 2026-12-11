@@ -1,0 +1,41 @@
+{
+  "source": "AllOrthologs_HAv3.1.xlsx; FullOrthosList_HAv3.1_wSyn and Amel annotation",
+  "rows": [
+    {
+      "Amel_NCBI_GeneID": "411323",
+      "Amel_GeneSymbol": "5-HT2A",
+      "Amel_GeneSymbolSynonyms": "GB18151,GB42606,5-HT2alpha",
+      "Amel_GeneName": "5-hydroxytryptamine receptor 2A"
+    },
+    {
+      "Amel_NCBI_GeneID": "552518",
+      "Amel_GeneSymbol": "5-HT2B",
+      "Amel_GeneSymbolSynonyms": "GB51376,5-HT2beta",
+      "Amel_GeneName": "5-hydroxytryptamine receptor 2B"
+    },
+    {
+      "Amel_NCBI_GeneID": "406151",
+      "Amel_GeneSymbol": "mGluR",
+      "Amel_GeneSymbolSynonyms": "Glura,mGlutR,GB18621,GB44968,mGlutR1",
+      "Amel_GeneName": "metabotropic Glutamate Receptor"
+    },
+    {
+      "Amel_NCBI_GeneID": "406068",
+      "Amel_GeneSymbol": "Oamb",
+      "Amel_GeneSymbolSynonyms": "Oa1,Oar,GB11266,GB52910",
+      "Amel_GeneName": "Octopamine receptor in mushroom bodies"
+    },
+    {
+      "Amel_NCBI_GeneID": "406148",
+      "Amel_GeneSymbol": "nAChRa7",
+      "Amel_GeneSymbolSynonyms": "GB19257,GB53053,Apisa7-1",
+      "Amel_GeneName": "nicotinic acetylcholine receptor alpha7 subunit"
+    },
+    {
+      "Amel_NCBI_GeneID": "726702",
+      "Amel_GeneSymbol": "5-HT7",
+      "Amel_GeneSymbolSynonyms": "GB14021",
+      "Amel_GeneName": "5-hydroxytryptamine receptor 7"
+    }
+  ]
+}

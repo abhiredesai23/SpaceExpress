@@ -1,23 +1,28 @@
-Extract this update into the existing code\svgrn folder.
-Run .\run_top_tf_weight_figures.cmd in Windows PowerShell from that folder.
-Default: top ONE TF per requested TG that resolves in BOTH completed models.
-Outputs: D:\AHSVGRN\figures\top_TF_weight_pilot
-Read target_availability.csv: absent TGs require verified aliases or new fits.
-Each TG has TF_rankings.csv with all shared modeled TFs and mean weights.
-B_shared_embedding_dimensions is shared by every edge: all four intrinsic dimensions.
-TG\TF\source_d_GROUP\D_spatial_weights: f2/s18 raw maps; full scale across eight maps.
-TG\TF\source_d_GROUP\E_weight_vs_coordinates: four dimensions; green f2, orange s18.
-E_curve_values.csv contains fitted trend values, not individual-cell measurements.
-Expand later with the environment's Python: plot_top_tf_weights.py --top 3 --pdf
-No SVGRN/embedding retraining. CPU only. Existing saved results are read only.
-Ranking: equal-weight mean over sections and source_d versions, supported cells only.
-E: 15-spline descriptive GAM of raw weights on overlapping coordinate ranges,
-using supported cells. Local support does not establish anatomical correspondence.
-D uses all cells. No expression scaling, significance tests, or anatomical-label gate.
-No p-values/confidence intervals. source_d versions are not biological replicates.
-Model offsets can affect comparisons. Top weights do not confirm regulation.
-Adapted visualization convention: YeojinKim220/SpaceExpress src/SpaceExpress/utils.py,
-MIT commit 2d1100e373384dd8236233983edbce166a70139b. The upstream plot_DSE requires
-DSE predictions and rescales expression; this adapter instead fits raw weights.
-Known numeric aliases from DSE51 workbook: 5-HT2alpha=411323; Dop3=408995.
-Missing aliases are reported, never substituted using fuzzy matching.
+COMBINED SOURCE_D WEIGHT FIGURES (revision 2)
+Extract beside plot_f2_source_d.py in code\svgrn. Run run_top_tf_weight_figures.cmd.
+Output: D:\AHSVGRN\figures\top_TF_weight_combined
+For each available requested TG, select the top THREE TFs by balanced mean weight.
+Reorder each source_d version using cell_mapping.csv, verify matching coordinates,
+then average the four weights at each location separately for f2 and s18.
+This produces one f2 map and one s18 map, not four maps or duplicated locations.
+TG\TF\combined_source_d\Figure4_BDE_dimension_1.png/pdf through dimension_4:
+ B = four shared-coordinate dimensions, forager row then soldier row;
+ D = paired red weight maps with shared full-range color scale;
+ E = green forager and orange soldier weight curves along one shared dimension.
+Separate D_spatial_weights and E_weight_vs_coordinates figures are also provided.
+combined_cell_weights.csv gives the actual averaged per-location weights.
+E_curve_values.csv gives fitted curve values. TF_rankings.csv gives all ranked TFs.
+B's coordinates are common to every edge and are not recalculated per gene.
+No SVGRN or alignment training reruns. No anatomical labels required for these plots.
+E fits raw weights with a 15-spline GAM, restricted to supported overlapping ranges.
+No expression standardization, DSE predictions, significance tests or confidence bands.
+This adapts SpaceExpress's visualization rather than claiming to reproduce its DSE inference.
+Alignment remains exploratory; coordinate overlap alone is not anatomical validation.
+Four source_d versions are not biological replicates; raw model offsets may affect curves.
+receptor_alias_evidence.json records synonyms verified from AllOrthologs_HAv3.1.xlsx.
+The existing DSE51 input contains 5-HT2alpha and Dop3, but not Oa1/Oamb (406068),
+mGlutR1/mGluR (406151), nAChRa7 (406148), 5-HT7 (726702), or 5-HT2beta/5-HT2B (552518).
+The runner checks these aliases against both modeled-edge tables. Missing targets are
+reported in target_availability.csv; they require expanded-target SVGRN fits, not new plots.
+Upstream: YeojinKim220/SpaceExpress src/SpaceExpress/utils.py, MIT,
+commit 2d1100e373384dd8236233983edbce166a70139b. See TOP_TF_WEIGHT_LICENSE.txt.
