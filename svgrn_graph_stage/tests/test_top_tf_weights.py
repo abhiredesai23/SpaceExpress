@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import anndata as ad
 import numpy as np
 import pandas as pd
-from plot_top_tf_weights import main, resolve, file_sha256
+from plot_combined_tf_weights import main, resolve, file_sha256
 
 class PilotTest(unittest.TestCase):
     def test_aliases(self):
@@ -58,6 +58,7 @@ class PilotTest(unittest.TestCase):
                 np.testing.assert_allclose(s-f,.1,atol=1e-6)
                 self.assertGreater(f[-1],f[0])
             self.assertEqual(len(list(out.rglob('D_spatial_weights.png'))),1)
+            self.assertFalse(list(out.glob('*/*/source_d_*')))
             self.assertEqual(len(list(out.rglob('E_weight_vs_coordinates.pdf'))),1)
             self.assertEqual(len(list(out.rglob('Figure4_BDE_dimension_*.png'))),4)
             combined=pd.read_csv(out/'Dop3/high/combined_source_d/combined_cell_weights.csv')

@@ -1,3 +1,5 @@
+VERSION 3: use plot_combined_tf_weights.py. --version must print COMBINED_SOURCE_D_V3.
+The runner refuses output directories containing old TG/TF/source_d_* folders.
 COMBINED SOURCE_D WEIGHT FIGURES (revision 2)
 Extract beside plot_f2_source_d.py in code\svgrn. Run run_top_tf_weight_figures.cmd.
 Output: D:\AHSVGRN\figures\top_TF_weight_combined

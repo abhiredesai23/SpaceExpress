@@ -91,11 +91,14 @@ def render_paper_layout(coords, arrays, column, tf, tg, curves, dest, pdf):
 
 
 def main(args):
+    print('COMBINED_SOURCE_D_V3: mean of four weights at each matched location; no separate source_d plots', flush=True)
     root = Path(args.results).resolve()
     graphs = root / 'spaceexpress_f2_s18'
     aligned = graphs / 'shared_alignment'
     out = Path(args.output_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if any(out.glob('*/*/source_d_*')):
+        raise ValueError('Output contains old separate source_d plots. Choose a new output directory; no old files were removed.')
     (out / 'completion.json').unlink(missing_ok=True)
     status = json.loads((aligned / 'alignment_status.json').read_text())
     for name, digest in status['output_hashes'].items():
@@ -232,6 +235,7 @@ def main(args):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--version', action='version', version='COMBINED_SOURCE_D_V3')
     p.add_argument('--results',default='results'); p.add_argument('--output-dir',default=r'D:\AHSVGRN\figures\top_TF_weight_combined')
     p.add_argument('--targets',nargs='+',default=TARGETS); p.add_argument('--top',type=int,default=3); p.add_argument('--pdf',action='store_true')
     args=p.parse_args()
