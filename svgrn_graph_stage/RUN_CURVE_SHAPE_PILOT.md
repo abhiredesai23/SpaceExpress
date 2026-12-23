@@ -1,96 +1,96 @@
-Curve-shape pilot for f2 versus s18
+Offset-and-amplitude-invariant curve-shape pilot (V2)
 
-Run from the existing code\svgrn folder on Windows:
-
+Run in the existing code\svgrn folder on Windows:
     & "D:\Abhay\svgrn-env\Scripts\python.exe" -u .\test_curve_shapes.py
 
-Default input: D:\AHSVGRN\figures\THREE_combined_figures
-Default alignment: results\spaceexpress_f2_s18\shared_alignment
-Default output: D:\AHSVGRN\figures\curve_shape_pilot
-Requires only numpy, scipy, pandas, matplotlib (already used for the figures).
-If your completed combined figures are elsewhere, pass --figures-root "D:\...".
-The script reads combined_cell_weights.csv, not E_curve_values.csv.
+Version: CURVE_SHAPE_PILOT_V2_AFFINE
+Input figures: D:\AHSVGRN\figures\THREE_combined_figures
+Alignment: results\spaceexpress_f2_s18\shared_alignment
+NEW output: D:\AHSVGRN\figures\curve_shape_affine_pilot
+The first pilot remains in curve_shape_pilot.
+Dependencies: numpy, scipy, pandas, matplotlib. Use --figures-root if inputs are elsewhere.
 
 Scope
+Two top-ranked TFs each for 5-HT2alpha and Dop3: four relationships, four shared
+dimensions each, 16 primary tests. source_d weights were averaged per location
+by the plotting workflow; they are not separate biological replicates.
+Uses all locally supported per-cell weights, not fitted E-plot points.
+No SVGRN training or new alignment. Node IDs, coordinates and hashes are verified.
 
-Two highest-mean-weight TFs per TG for 5-HT2alpha and Dop3: four edges,
-each tested along the four shared dimensions. 16 primary tests. The test
-uses all eligible per-cell weights, averaged over source_d by the previous
-plotting workflow. It does not fit new SVGRN networks or change those outputs.
-No anatomical label requirement; results remain conditional on the provisional alignment.
-
-Primary null
-
-Forager and soldier share a fixed cubic regression spline, with separate
-condition intercepts. Alternative: separate splines. The basis uses 15 cubic
-B-splines on shared knots and least squares (an unpenalized finite-basis GAM).
-This is a new inference fit, not the pyGAM smoothing fit displayed in E.
-Its basis should be checked and, later, varied before final biological interpretation.
-
-Subtracting a constant from either curve cannot change the statistic. Amplitude
-changes ARE counted in this primary test. Scale-normalized curve distance is
-also reported, descriptively only: it ignores offsets and positive rescaling.
-No claim is made that the normalized-distance column has a significance test.
-Nearly flat curves are flagged, rather than normalizing unstable tiny signals.
-
-Statistic and resampling
-
-Mean squared difference of uniformly centered fitted curves on a common
-coordinate grid. Bins with fewer than ten observations in either section are
-excluded from the statistic and curve display. At least half the evaluation
-grid must have adequate common coverage. The spline is fitted using supported
-cells within the overlapping coordinate range.
-
-A restricted wild spatial-block bootstrap generates observations from the
-shared-shape null fit, with one random sign per original-spatial-coordinate
-block and HC2 leverage-adjusted residuals. Linear least-squares operations
-permit fast aggregation of residual scores by block, equivalent to refitting
-these fixed-basis splines for each bootstrap sample.
-
-499 bootstrap repetitions, seed 42. Primary block width: 20 times the section's
-median nearest-neighbor distance among eligible cells. Sensitivity: 10 times.
-Each section uses its own width. At least 20 occupied blocks per section, with
-no block containing more than 25% of its cells, are required to report p-values.
-These thresholds do not prove independence between neighboring blocks. Try
-larger widths if residual spatial dependence extends beyond the chosen blocks.
+Every PNG/PDF has a distinct basename identifying TF, TG, sections and test:
+    LOC408716__to__5-HT2alpha__f2_vs_s18__offset_and_scale.png
+Each lives under TG\TF and has four rows (dimensions 1–4).
+Left: baseline-adjusted curves, descriptive; amplitude retained.
+Right: centered unit-RMS curves with the NEW exploratory normalized-shape p-value.
 
 Outputs
+figure_manifest.csv: each pair and its PNG/PDF path.
+shape_test_summary.csv: normalized_shape_rms, p_spatial_bootstrap,
+q_BH_pilot_primary, block diagnostics, null scale and test status.
+block_size_sensitivity.csv: descriptive comparison between block sizes.
+method.json: settings, input hashes and limitations.
+completion.json: written only when all requested tests finish.
+Per pair: shape_tests.csv, shape_test_curves.csv and bootstrap null distributions.
 
-shape_test_summary.csv: centered shape RMS, exploratory p_spatial_bootstrap,
-block diagnostics, q_BH_pilot_primary, and descriptive normalized shape distance.
-BH correction is across the 16 primary pilot tests only; sensitivity-size tests
-are not included as extra primary hypotheses. If a primary test is not evaluable,
-primary BH values are withheld. Selection of top TFs is not accounted for by BH.
+New null
+    soldier(x) = offset + positive_scale * forager(x)
+Shifts or positive vertical stretching alone are not shape changes. Changed
+peak locations or slopes can be. Horizontal shifts and sign reversals are NOT
+removed, because the shared coordinate has a fixed interpretation.
 
-block_size_sensitivity.csv: comparison between block sizes, a diagnostic only.
-TG\TF\shape_comparison.png/pdf: four dimensions, with baseline-adjusted curves
-on the left and scale-normalized descriptive curves on the right.
-TG\TF\shape_test_curves.csv and shape_tests.csv: plotted values and results.
-TG\TF\dimension_*_blocks_*_null.npz: bootstrap statistics, preserving auditability.
-method.json: settings, input hashes, assumptions and references.
-completion.json appears only after the pilot finishes.
+Use 15 fixed cubic B-splines with common knots. The common spline, two
+intercepts and positive amplitude ratio form a nonlinear least-squares null.
+The alternative has separate splines. Center and standardize each section's
+response before fitting, making the procedure invariant to positive affine
+transforms of either response. Profile the positive ratio with a 1D log-scale
+search; withhold p-values for boundary or unidentified fits.
 
-Interpretation
+Statistic: mean squared difference of separately centered, unit-RMS fitted
+curves on a common uniform grid. normalized_shape_rms is its square root.
+Zero means identical normalized fits. Use bins with >=10 cells in BOTH
+sections and require at least half the grid covered. Flag nearly flat curves
+relative to response spread; do not report normalized p-values for them.
 
-Smaller p-values suggest a departure from shared shape under this spatial-block
-model for the two sections. A large p-value is not proof that shapes are identical.
-No population-level soldier/forager claim is supported by one section per condition.
-The four source_d versions are not biological replicates. The test conditions on
-inferred weights and coordinates and does not propagate fitting/alignment error.
-It assumes dependence is sufficiently contained by blocks, and does not separate
-cell-composition effects from regulatory-pattern changes.
+Bootstrap
+Generate samples from the fitted positive-affine common-shape null, using
+wild residual signs shared by spatial block within each section and tangent
+design HC2 leverage adjustment. Refit each separate spline and REESTIMATE its
+centering and RMS in EVERY draw. The statistic only uses separate normalized
+curves: re-fitting the restricted model in each draw is unnecessary. This is
+a NEW null distribution; V1's offset-only bootstrap is never reused.
+
+Aggregate residual scores by block for efficient separate-spline refits,
+equivalent to constructing each cell-level bootstrap sample.
+499 repetitions, seed 42; minimum p=0.002. Primary block width is 20 times
+median nearest-neighbor spacing per section; sensitivity width is 10 times.
+Require >=20 occupied blocks per section and none containing >25% of cells.
+These conditions do not prove block independence. Any unstable bootstrap
+normalization withholds its p-value.
+
+BH correction covers the 16 PRIMARY pilot tests only, not the sensitivity
+calculations or all 618 pairs. If a primary test is not evaluable, BH values
+are withheld. Selection of top TFs is not accounted for.
+
+Limits
+This is an exploratory adaptation, NOT an established SpaceExpress significance
+test. Block independence, adequate spline approximation, and a well-identified
+nonflat shared shape are assumptions. Vary block size and spline flexibility
+before biological interpretation. The test conditions on inferred weights and
+provisional coordinates, without propagating their uncertainty or separating
+cell-composition effects. One section per condition cannot establish a
+population soldier/forager effect. A large p-value is not proof of equivalence.
 
 Validation
+Six unit/integration tests cover positive-affine invariance, shifted/stretched
+copies, changed patterns, flat/few-block guards, original offset-only behavior,
+BH, node mapping, unique figure names and end-to-end output.
+In 40 synthetic null pairs with known block-correlated noise and fourfold
+rescaling, 3/40 had p<0.05; all 40 strong pattern alternatives were detected.
+See curve_shape_affine_synthetic_validation.json. This small simulation is a
+diagnostic, NOT proof of calibration for real SVGRN data.
+The older curve_shape_synthetic_validation.json describes V1 only.
 
-Unit/integration checks cover vertical-shift invariance, changed patterns,
-scale-normalized distance, near-flat curves, insufficient blocks, node mapping,
-BH correction, and end-to-end figure output. In 40 additional synthetic null
-pairs with known block-correlated noise, 2/40 were flagged at p<0.05; all 40
-large changed-pattern examples were flagged. These limited synthetic diagnostics
-are not proof of calibration for real SVGRN weights. The detailed values are in
-curve_shape_synthetic_validation.json.
-
-References
-
-https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/factor.smooth.html
+References (general bootstrap principles, not validation of this pipeline):
+https://russell-davidson.research.mcgill.ca/articles/wild8-euro.pdf
 https://journals.sagepub.com/doi/full/10.1177/1536867X19830877
+https://stat.ethz.ch/R-manual/R-devel/library/mgcv/html/factor.smooth.html
